@@ -1,0 +1,9 @@
+name: OpenAgnt trigger test
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "OpenAgnt workflow trigger test"

@@ -13,5 +13,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DEPLOYMENT_ID=$(gh api repos/${{ github.repository }}/deployments -f ref=main -f environment=openagnt-test -f description="OpenAgnt trigger test" --jq .id)
-          gh api repos/${{ github.repository }}/deployments/$DEPLOYMENT_ID/statuses -f state=success -f description="OpenAgnt deployment status test"
+          REPO="${{ github.repository }}"
+          DEPLOYMENT_ID=$(curl -s -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/deployments" \
+            -d '{"ref":"main","environment":"openagnt-test","description":"OpenAgnt trigger test","required_contexts":[]}' \
+            | jq -r .id)
+          echo "deployment=$DEPLOYMENT_ID"
+          curl -s -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/deployments/$DEPLOYMENT_ID/statuses" \
+            -d '{"state":"success","description":"OpenAgnt deployment status test"}'
